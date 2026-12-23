@@ -1,5 +1,5 @@
 import { internalMutation } from "./_generated/server";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "./auth";
 
 export const resetAdmin = internalMutation({
   args: {},
@@ -37,10 +37,10 @@ export const resetAdmin = internalMutation({
       userId,
       provider: "password",
       providerAccountId: "admin@kempofsusti.cz",
-      secret: bcrypt.hashSync("G0jR4Er3zH@", 10),
+      secret: await hashPassword("KempOfs2026!Adm#9x"),
     });
 
-    console.log("Admin user created: admin@kempofsusti.cz / G0jR4Er3zH@");
+    console.log("Admin user created: admin@kempofsusti.cz / KempOfs2026!Adm#9x");
     return { success: true };
   },
 });

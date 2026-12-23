@@ -38,15 +38,17 @@ async function derivePbkdf2(password: string, salt: Uint8Array): Promise<string>
   return toHex(new Uint8Array(bits));
 }
 
+export async function hashPassword(password: string): Promise<string> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const hash = await derivePbkdf2(password, salt);
+  return `${PBKDF2_PREFIX}$${toHex(salt)}$${hash}`;
+}
+
 export const { auth, signIn, signOut, store } = convexAuth({
   providers: [
     Password({
       crypto: {
-        hashSecret: async (password: string) => {
-          const salt = crypto.getRandomValues(new Uint8Array(16));
-          const hash = await derivePbkdf2(password, salt);
-          return `${PBKDF2_PREFIX}$${toHex(salt)}$${hash}`;
-        },
+        hashSecret: hashPassword,
         verifySecret: async (password: string, storedHash: string) => {
           if (storedHash.startsWith(`${PBKDF2_PREFIX}$`)) {
             const [, saltHex, expectedHex] = storedHash.split("$");
