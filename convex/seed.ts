@@ -31,6 +31,7 @@ export const resetAdmin = internalMutation({
     const userId = await ctx.db.insert("users", {
       email: "admin@kempofsusti.cz",
       name: "Admin",
+      role: "admin",
     });
 
     await ctx.db.insert("authAccounts", {
